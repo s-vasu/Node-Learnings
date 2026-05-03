@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title><%= title %></title>
+  <style>body { font-family: Arial; margin: 20px; } .detail { margin: 10px 0; }</style>
+</head>
+<body>
+  <h1>User Details</h1>
+  <div class="detail"><strong>ID:</strong> <%= user.id %></div>
+  <div class="detail"><strong>Name:</strong> <%= user.name %></div>
+  <div class="detail"><strong>Email:</strong> <%= user.email %></div>
+  <div class="detail"><strong>Created:</strong> <%= user.createdAt %></div>
+  <a href="/users/<%= user.id %>/edit">Edit</a> |
+  <a href="/users">Back</a>
+</body>
+</html>

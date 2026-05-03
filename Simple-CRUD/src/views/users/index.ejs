@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title><%= title %></title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { font-family: Arial; margin: 20px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+    th { background-color: #f2f2f2; }
+    .btn { padding: 5px 10px; margin: 2px; text-decoration: none; color: white; background: #007bff; }
+    .delete { background: #dc3545; }
+    .form { max-width: 400px; }
+    input, textarea { width: 100%; padding: 8px; margin: 5px 0; }
+  </style>
+</head>
+<body>
+  <h1><%= title %></h1>
+  <a href="/users/new" class="btn">New User</a>
+  <table>
+    <tr><th>ID</th><th>Name</th><th>Email</th><th>Actions</th></tr>
+    <% users.forEach(user => { %>
+      <tr>
+        <td><%= user.id %></td>
+        <td><%= user.name %></td>
+        <td><%= user.email %></td>
+        <td>
+          <a href="/users/<%= user.id %>" class="btn">View</a>
+          <a href="/users/<%= user.id %>/edit" class="btn">Edit</a>
+          <form method="POST" action="/users/<%= user.id %>/delete" style="display:inline;">
+            <button type="submit" class="btn delete" onclick="return confirm('Delete?')">Delete</button>
+          </form>
+        </td>
+      </tr>
+    <% }); %>
+  </table>
+  <a href="/products">Go to Products</a>
+</body>
+</html>
