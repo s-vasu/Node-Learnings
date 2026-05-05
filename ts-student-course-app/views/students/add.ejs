@@ -1,0 +1,33 @@
+<%- include('../layout/header') %>
+
+<div class="container">
+    <div class="page-header">
+        <h1 class="page-title">Add New Student</h1>
+    </div>
+
+    <div class="form-container">
+        <form method="POST" action="/students/add">
+            <div class="form-group">
+                <label for="firstName">First Name</label>
+                <input type="text" id="firstName" name="firstName" required>
+            </div>
+
+            <div class="form-group">
+                <label for="lastName">Last Name</label>
+                <input type="text" id="lastName" name="lastName" required>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" required>
+            </div>
+
+            <div class="form-submit">
+                <a href="/students" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">Add Student</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<%- include('../layout/footer') %>

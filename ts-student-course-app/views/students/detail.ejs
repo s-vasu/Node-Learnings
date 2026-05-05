@@ -1,0 +1,45 @@
+<%- include('../layout/header') %>
+
+<div class="container">
+    <div class="page-header">
+        <h1 class="page-title"><%= student.firstName %> <%= student.lastName %></h1>
+        <div class="btn-group">
+            <a href="/students/<%= student.id %>/edit" class="btn btn-secondary">Edit</a>
+            <a href="/students" class="btn btn-secondary">Back</a>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+        <div class="card">
+            <h2 class="card-title">Student Information</h2>
+            <div class="card-body">
+                <p><strong>First Name:</strong> <%= student.firstName %></p>
+                <p><strong>Last Name:</strong> <%= student.lastName %></p>
+                <p><strong>Email:</strong> <%= student.email %></p>
+                <p><strong>Enrolled:</strong> <%= new Date(student.createdAt).toLocaleDateString() %></p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title">Enrolled Courses</h2>
+            <div class="card-body">
+                <% if (student.courses && student.courses.length > 0) { %>
+                    <ul style="list-style: none;">
+                        <% student.courses.forEach(course => { %>
+                            <li style="padding: 0.5rem 0; border-bottom: 1px solid var(--border-color);">
+                                <strong><%= course.courseCode %></strong> - <%= course.courseName %>
+                                <div style="font-size: 0.9rem; color: var(--text-light);">
+                                    <%= course.credits %> credits • <%= course.instructor %>
+                                </div>
+                            </li>
+                        <% }); %>
+                    </ul>
+                <% } else { %>
+                    <p class="text-muted">No courses enrolled yet</p>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('../layout/footer') %>

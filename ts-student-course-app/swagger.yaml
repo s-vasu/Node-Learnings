@@ -1,0 +1,511 @@
+openapi: 3.0.3
+info:
+  title: Student Course Management API
+  description: |
+    API for managing students, courses, and enrollments in a student-course management system.
+    
+    ## Overview
+    - **Students**: CRUD operations
+    - **Courses**: CRUD + enrollment/unenrollment
+    - **Dashboard**: Summary stats
+    - Many-to-many relationship via StudentCourse (enrollmentDate)
+    
+    Base path: `/` (e.g., http://localhost:3000/students)
+    
+    **Note**: Current app serves HTML (EJS views). This spec documents as REST JSON API (common design pattern).
+    Responses assume JSON (e.g., lists as arrays, creates return 201 + item).
+  version: 1.0.0
+  contact:
+    name: API Support
+    email: support@example.com
+servers:
+  - url: http://localhost:3000
+    description: Local development server
+  - url: https://api.example.com
+    description: Production server
+
+paths:
+  /:
+    get:
+      summary: Dashboard summary
+      tags:
+        - dashboard
+      responses:
+        '200':
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  totalStudents:
+                    type: integer
+                    example: 50
+                  totalCourses:
+                    type: integer
+                    example: 20
+                  totalEnrollments:
+                    type: integer
+                    example: 150
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /students:
+    get:
+      summary: List all students
+      tags:
+        - students
+      responses:
+        '200':
+          description: List of students
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Student'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      summary: Create a new student
+      tags:
+        - students
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - firstName
+                - lastName
+                - email
+              properties:
+                firstName:
+                  type: string
+                  example: John
+                lastName:
+                  type: string
+                  example: Doe
+                email:
+                  type: string
+                  format: email
+                  example: john.doe@example.com
+      responses:
+        '201':
+          description: Student created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Student'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /students/{id}:
+    get:
+      summary: Get student details (with enrolled courses)
+      tags:
+        - students
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200':
+          description: Student with courses
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentWithCourses'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      summary: Delete a student
+      tags:
+        - students
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '204':
+          description: Student deleted
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /students/{id}/edit:
+    get:
+      summary: Get student for editing (form)
+      tags:
+        - students
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200':
+          description: Student data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Student'
+    put:
+      summary: Update student
+      tags:
+        - students
+      parameters:
+        - $ref: '#/components/parameters/id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - firstName
+                - lastName
+                - email
+              properties:
+                firstName: {type: string}
+                lastName: {type: string}
+                email:
+                  type: string
+                  format: email
+      responses:
+        '200':
+          description: Updated student
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Student'
+
+  /students/add:
+    get:
+      summary: Get add student form
+      tags:
+        - students
+      responses:
+        '200':
+          description: Empty form schema
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: {}
+
+  /courses:
+    get:
+      summary: List all courses
+      tags:
+        - courses
+      responses:
+        '200':
+          description: List of courses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Course'
+    post:
+      summary: Create a new course
+      tags:
+        - courses
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - courseCode
+                - courseName
+                - instructor
+              properties:
+                courseCode:
+                  type: string
+                  example: CS101
+                courseName:
+                  type: string
+                  example: Intro to Computer Science
+                instructor:
+                  type: string
+                  example: Dr. Smith
+                credits:
+                  type: integer
+                  example: 3
+                  default: 3
+      responses:
+        '201':
+          description: Course created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Course'
+
+  /courses/{id}:
+    get:
+      summary: Get course details (with enrolled students)
+      tags:
+        - courses
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200':
+          description: Course with students
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseWithStudents'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      summary: Delete a course
+      tags:
+        - courses
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '204':
+          description: Course deleted
+
+  /courses/{id}/edit:
+    get:
+      summary: Get course for editing
+      tags:
+        - courses
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200':
+          description: Course data
+    put:
+      summary: Update course
+      tags:
+        - courses
+      parameters:
+        - $ref: '#/components/parameters/id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CourseInput'
+      responses:
+        '200':
+          description: Updated course
+
+  /courses/{id}/enroll:
+    get:
+      summary: Get enroll form (list available students)
+      tags:
+        - enrollments
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200':
+          description: Course + list of students
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  course: {$ref: '#/components/schemas/Course'}
+                  students:
+                    type: array
+                    items: {$ref: '#/components/schemas/Student'}
+    post:
+      summary: Enroll student in course
+      tags:
+        - enrollments
+      parameters:
+        - $ref: '#/components/parameters/id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnrollRequest'
+      responses:
+        '200':
+          description: Enrollment successful
+
+  /courses/{id}/unenroll:
+    post:
+      summary: Unenroll student from course
+      tags:
+        - enrollments
+      parameters:
+        - $ref: '#/components/parameters/id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnrollRequest'
+      responses:
+        '200':
+          description: Unenrollment successful
+
+  /courses/add:
+    get:
+      summary: Get add course form
+      tags:
+        - courses
+      responses:
+        '200':
+          description: Empty form schema
+
+components:
+  schemas:
+    Student:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        firstName:
+          type: string
+          example: John
+        lastName:
+          type: string
+          example: Doe
+        email:
+          type: string
+          format: email
+          example: john.doe@example.com
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - firstName
+        - lastName
+        - email
+
+    StudentWithCourses:
+      allOf:
+        - $ref: '#/components/schemas/Student'
+        - type: object
+          properties:
+            courses:
+              type: array
+              items:
+                $ref: '#/components/schemas/Course'
+
+    Course:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        courseCode:
+          type: string
+          example: CS101
+        courseName:
+          type: string
+          example: Intro to CS
+        instructor:
+          type: string
+          example: Dr. Smith
+        credits:
+          type: integer
+          example: 3
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - courseCode
+        - courseName
+        - instructor
+        - credits
+
+    CourseWithStudents:
+      allOf:
+        - $ref: '#/components/schemas/Course'
+        - type: object
+          properties:
+            students:
+              type: array
+              items:
+                $ref: '#/components/schemas/Student'
+
+    CourseInput:
+      type: object
+      required:
+        - courseCode
+        - courseName
+        - instructor
+      properties:
+        courseCode: {type: string}
+        courseName: {type: string}
+        instructor: {type: string}
+        credits: {type: integer, default: 3}
+
+    EnrollRequest:
+      type: object
+      required:
+        - studentId
+      properties:
+        courseId:
+          type: integer
+        studentId:
+          type: integer
+          example: 1
+
+    Error:
+      type: object
+      properties:
+        message:
+          type: string
+        code:
+          type: string
+      required:
+        - message
+
+  parameters:
+    id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+      description: Resource ID
+
+  responses:
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    BadRequest:
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    InternalError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+tags:
+  - name: students
+    description: Student management
+  - name: courses
+    description: Course management
+  - name: enrollments
+    description: Enrollment operations
+  - name: dashboard
+    description: Summary statistics
+

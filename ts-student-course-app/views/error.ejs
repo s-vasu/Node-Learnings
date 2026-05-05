@@ -1,0 +1,14 @@
+<%- include('layout/header') %>
+
+<div class="container">
+    <div class="card" style="text-align: center; padding: 4rem 2rem;">
+        <div style="font-size: 3rem; margin-bottom: 1rem;">⚠️</div>
+        <h1 style="font-size: 2rem; margin-bottom: 1rem;">Error</h1>
+        <p class="text-muted" style="margin-bottom: 2rem;">
+            <%= message || 'An error occurred. Please try again.' %>
+        </p>
+        <a href="/" class="btn btn-primary">Go Home</a>
+    </div>
+</div>
+
+<%- include('layout/footer') %>

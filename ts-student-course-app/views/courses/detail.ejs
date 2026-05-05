@@ -1,0 +1,57 @@
+<%- include('../layout/header') %>
+
+<div class="container">
+    <div class="page-header">
+        <h1 class="page-title"><%= course.courseCode %> - <%= course.courseName %></h1>
+        <div class="btn-group">
+            <a href="/courses/<%= course.id %>/edit" class="btn btn-secondary">Edit</a>
+            <a href="/courses/<%= course.id %>/enroll" class="btn btn-success">Enroll Student</a>
+            <a href="/courses" class="btn btn-secondary">Back</a>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+        <div class="card">
+            <h2 class="card-title">Course Information</h2>
+            <div class="card-body">
+                <p><strong>Course Code:</strong> <%= course.courseCode %></p>
+                <p><strong>Course Name:</strong> <%= course.courseName %></p>
+                <p><strong>Instructor:</strong> <%= course.instructor %></p>
+                <p><strong>Credits:</strong> <span class="badge badge-primary"><%= course.credits %></span></p>
+                <p><strong>Created:</strong> <%= new Date(course.createdAt).toLocaleDateString() %></p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title">Enrolled Students</h2>
+            <div class="card-body">
+                <% if (course.students && course.students.length > 0) { %>
+                    <ul style="list-style: none;">
+                        <% course.students.forEach(student => { %>
+                            <li style="padding: 0.75rem 0; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <strong><%= student.firstName %> <%= student.lastName %></strong>
+                                    <div style="font-size: 0.9rem; color: var(--text-light);">
+                                        <%= student.email %>
+                                    </div>
+                                </div>
+                                <form method="POST" action="/courses/<%= course.id %>/unenroll" style="display: inline;" onsubmit="return confirm('Unenroll this student?');">
+                                    <input type="hidden" name="studentId" value="<%= student.id %>">
+                                    <input type="hidden" name="courseId" value="<%= course.id %>">
+                                    <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                                </form>
+                            </li>
+                        <% }); %>
+                    </ul>
+                    <p style="margin-top: 1rem; font-weight: 600; color: var(--primary-color);">
+                        Total: <%= course.students.length %> student(s)
+                    </p>
+                <% } else { %>
+                    <p class="text-muted">No students enrolled in this course</p>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('../layout/footer') %>

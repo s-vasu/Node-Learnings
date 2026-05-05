@@ -1,0 +1,41 @@
+<%- include('../views/layout/header.ejs') %>
+
+<div class="container">
+    <div class="page-header">
+        <h1 class="page-title">Dashboard</h1>
+    </div>
+
+    <div class="dashboard">
+        <div class="stat-card">
+            <div class="stat-label">Total Students</div>
+            <div class="stat-number"><%= totalStudents || 0 %></div>
+            <a href="/students" class="btn btn-primary btn-sm mt-2">View</a>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">Total Courses</div>
+            <div class="stat-number"><%= totalCourses || 0 %></div>
+            <a href="/courses" class="btn btn-primary btn-sm mt-2">View</a>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">Total Enrollments</div>
+            <div class="stat-number"><%= totalEnrollments || 0 %></div>
+            <a href="/courses" class="btn btn-primary btn-sm mt-2">Manage</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">Welcome to EDU Manager</h2>
+        <p class="card-body">
+            This is a simple student-course management system. You can manage students and courses, 
+            and handle enrollment of students in courses. Use the navigation menu above to get started.
+        </p>
+        <div style="margin-top: 1.5rem;">
+            <a href="/students/add" class="btn btn-primary">Add New Student</a>
+            <a href="/courses/add" class="btn btn-secondary" style="margin-left: 1rem;">Add New Course</a>
+        </div>
+    </div>
+</div>
+
+<%- include('../views/layout/footer.ejs') %>

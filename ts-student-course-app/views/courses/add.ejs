@@ -1,0 +1,38 @@
+<%- include('../layout/header') %>
+
+<div class="container">
+    <div class="page-header">
+        <h1 class="page-title">Add New Course</h1>
+    </div>
+
+    <div class="form-container">
+        <form method="POST" action="/courses/add">
+            <div class="form-group">
+                <label for="courseCode">Course Code</label>
+                <input type="text" id="courseCode" name="courseCode" placeholder="e.g., CS101" required>
+            </div>
+
+            <div class="form-group">
+                <label for="courseName">Course Name</label>
+                <input type="text" id="courseName" name="courseName" placeholder="e.g., Introduction to Computer Science" required>
+            </div>
+
+            <div class="form-group">
+                <label for="instructor">Instructor</label>
+                <input type="text" id="instructor" name="instructor" placeholder="e.g., Dr. John Smith" required>
+            </div>
+
+            <div class="form-group">
+                <label for="credits">Credits</label>
+                <input type="number" id="credits" name="credits" value="3" min="1" max="6" required>
+            </div>
+
+            <div class="form-submit">
+                <a href="/courses" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">Add Course</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<%- include('../layout/footer') %>
